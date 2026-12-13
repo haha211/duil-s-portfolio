@@ -13,19 +13,33 @@
   if (reduceMotion) lenis.stop();
   function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
   requestAnimationFrame(raf);
+  function scrollToAnchor(target, duration) {
+    var offset = -parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    lenis.scrollTo(target, {
+      offset: offset,
+      duration: duration,
+      force: true,
+      onComplete: function () {
+        // The intro can shorten while scrolling past it and shift the anchor.
+        if (Math.abs(target.getBoundingClientRect().top + offset) > 2) {
+          lenis.scrollTo(target, { offset: offset, immediate: true, force: true });
+        }
+      }
+    });
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
-    var id = a.getAttribute('href');
-    if (id && id.length > 1 && document.querySelector(id)) {
+    var id = a.hash.slice(1);
+    var target = id && document.getElementById(id);
+    if (target) {
       e.preventDefault();
-      lenis.scrollTo(id, { offset: 0, duration: 1.0, force: true });
+      scrollToAnchor(target, 1.0);
     }
   });
   window.addEventListener('load', function () {
-    if (location.hash && document.querySelector(location.hash)) {
-      setTimeout(function () { lenis.scrollTo(location.hash, { duration: 0.9 }); }, 0);
-    }
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) scrollToAnchor(target, 0.9);
   });
 })();
 "use strict";
@@ -233,9 +247,10 @@ function sectionProgress(section){
 (function(){
   const body    = document.body;
   const hero    = document.querySelector('.split-intro');
+  const work    = document.getElementById('work');
   const archive = document.getElementById('archive');
   const contact = document.getElementById('contact');
-  if (!hero || !archive || !contact) return;
+  if (!hero || !work || !archive || !contact) return;
 
   function inView(el, topPad=0.15, botPad=0.15){
     const r = el.getBoundingClientRect();
@@ -244,18 +259,12 @@ function sectionProgress(section){
     return r.top < botZone && r.bottom > topZone;
   }
   function applyTone(){
-    const isDarkText =
-      inView(hero, 0.00, 0.70) ||
-      inView(archive) ||
-      inView(contact);
+    const isDarkText = !inView(work, 0, .9) && (
+      inView(hero, 0.00, 0.70) || inView(archive) || inView(contact)
+    );
     body.classList.toggle('ui-light', !!isDarkText);
   }
-  const lenis = window.__lenis;
-  if (lenis && typeof lenis.on === 'function') {
-    lenis.on('scroll', applyTone);
-  } else {
-    window.addEventListener('scroll', applyTone, { passive:true });
-  }
+  window.addEventListener('scroll', applyTone, { passive:true });
   window.addEventListener('resize', applyTone);
   window.addEventListener('load', applyTone);
   applyTone();

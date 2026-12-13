@@ -190,47 +190,31 @@ ui.style.overflow = 'visible';
   if (!work || !thumbs.length) return;
 
   const lenis = window.__lenis;
-  const vh = () => window.innerHeight || 0;
-  const FIRST = 0.06;
-  const HIT   = 0.58;
-  const SHIFT = 1;
-  function desiredProgress(k){
-    return (k === 1) ? FIRST : ((k - 1 - SHIFT) + HIT);
-  }
-  function yForProgress(p){
-    const workTop = work.getBoundingClientRect().top + window.scrollY;
-    return workTop + p * vh();
-  }
-  function scrollToY(y, duration){
-    if (lenis && typeof lenis.scrollTo === 'function') {
-      lenis.scrollTo(y, { duration: duration ?? 0.9, easing: t => t, force: true, lock: true });
-    } else {
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
-  }
+  const mobileLayout = window.matchMedia('(max-width: 1080px)');
+  const intro = document.querySelector('.split-intro');
+
   function goTo(k){
-    if (window.matchMedia('(max-width: 1080px)').matches) {
-      const section = work.querySelector(`.work-section[data-layer="${k}"]`);
-      if (section) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+    const section = work.querySelector(`.work-section[data-layer="${k}"]`);
+    if (!section) return;
+    const targetY = () => mobileLayout.matches
+      ? section.getBoundingClientRect().top + window.scrollY
+      : work.getBoundingClientRect().top + window.scrollY + (k - 1 + 0.05) * window.innerHeight;
+    if (lenis) {
+      lenis.scrollTo(targetY(), {
+        duration: 0.9,
+        force: true,
+        onComplete: () => {
+          if (Math.abs(window.scrollY - targetY()) > 2) {
+            lenis.scrollTo(targetY(), { immediate: true, force: true });
+          }
+        }
+      });
       return;
     }
-    const p  = desiredProgress(k);
-    const y0 = yForProgress(p);
-    scrollToY(y0, 0.8);
-    if (k !== 1) return;
-    let tries = 0;
-    const MAX  = 24;
-    const EPS  = 0.02;
-    const STEP = 0.08;
-    (function correct(){
-      const prog = window.__workProgress;
-      if (typeof prog !== 'number') { if (tries++ < MAX) requestAnimationFrame(correct); return; }
-      const delta = prog - p;
-      if (Math.abs(delta) <= EPS) return;
-      const next = prog - Math.sign(delta) * Math.min(Math.abs(delta), STEP);
-      scrollToY(yForProgress(next), 0.22);
-      if (tries++ < MAX) requestAnimationFrame(correct);
-    })();
+    if (intro && !document.body.classList.contains('split-final')) {
+      intro.addEventListener('transitionend', () => window.scrollTo(0, targetY()), { once: true });
+    }
+    window.scrollTo(0, targetY());
   }
   thumbs.forEach((el) => {
     el.style.cursor = 'pointer';

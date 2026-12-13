@@ -458,19 +458,19 @@ body.overlay-on .hero-message {
 }
 
 .thumb-item:nth-child(1) .thumb {
-  background-image: url('../img/fo01.png');
+  background-image: url('../img/fo-universities.webp');
 }
 
 .thumb-item:nth-child(2) .thumb {
-  background-image: url('../img/fo02.png');
+  background-image: url('../img/fo-dashboard.webp');
 }
 
 .thumb-item:nth-child(3) .thumb {
-  background-image: url('../img/fo03.png');
+  background-image: url('../img/fo01.png');
 }
 
 .thumb-item:nth-child(4) .thumb {
-  background-image: url('../img/fo04.png');
+  background-image: url('../img/fo02.png');
 }
 
 .work-titles {

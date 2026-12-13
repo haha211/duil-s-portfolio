@@ -32,22 +32,6 @@
   will-change: clip-path;
 }
 
-#work .work-section[data-layer="1"] {
-  z-index: 10;
-}
-
-#work .work-section[data-layer="2"] {
-  z-index: 20;
-}
-
-#work .work-section[data-layer="3"] {
-  z-index: 30;
-}
-
-#work .work-section[data-layer="4"] {
-  z-index: 40;
-}
-
 #work .work-section::after {
   content: "";
   position: absolute;
@@ -75,6 +59,9 @@
   z-index: 2;
   width: min(56vw, 820px);
   margin-left: 8%;
+}
+
+.work-hero[data-video] {
   cursor: pointer;
 }
 

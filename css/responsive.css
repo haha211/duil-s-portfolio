@@ -122,7 +122,7 @@ body.overlay-on .thumb-item:focus-visible {
 }
 
 @media (hover: none) {
-  .work-hero::after {
+  .work-hero[data-video]::after {
     content: "▶ 영상 미리보기";
     position: absolute;
     right: 12px;
@@ -136,7 +136,7 @@ body.overlay-on .thumb-item:focus-visible {
     pointer-events: none;
   }
 
-  .work-hero.is-open::after {
+  .work-hero[data-video].is-open::after {
     content: "닫기 ×";
   }
 }

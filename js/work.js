@@ -1,9 +1,4 @@
 /* === WORK: Reverse Peel === */
-function bindWorkScroll(handler) {
-  var lenis = window.__lenis;
-  if (lenis && typeof lenis.on === 'function') lenis.on('scroll', handler);
-  else window.addEventListener('scroll', handler, { passive: true });
-}
 (function () {
   var stack = document.querySelector('#work.work-stack');
   if (!stack) return;
@@ -23,6 +18,7 @@ function bindWorkScroll(handler) {
   function render() {
     current += (target - current) * ease;
     var staticLayout = window.matchMedia('(max-width: 1080px)').matches;
+    var active = Math.min(sections.length - 1, Math.floor(current + 0.2));
     sections.forEach((sec, i) => {
       var reveal = 1;
       if (!staticLayout && i > 0) {
@@ -31,22 +27,22 @@ function bindWorkScroll(handler) {
         reveal = Math.max(0, Math.min(1, norm));
       }
       sec.style.setProperty('--reveal', reveal);
-      var hidden = !staticLayout && reveal <= 0.001;
-      sec.style.pointerEvents = hidden ? 'none' : 'auto';
+      var hidden = !staticLayout && i !== active;
+      sec.style.pointerEvents = reveal <= 0.001 ? 'none' : 'auto';
       sec.setAttribute('aria-hidden', hidden ? 'true' : 'false');
       sec.inert = hidden;
     });
     window.__workProgress = current;
     requestAnimationFrame(render);
   }
-  bindWorkScroll(measureTarget);
+  window.addEventListener('scroll', measureTarget, { passive: true });
   window.addEventListener('resize', measureTarget);
   measureTarget(); render();
 })();
 
 /* === WORK: Hover Video === */
 (function () {
-  var heroes = document.querySelectorAll('#work .work-hero');
+  var heroes = document.querySelectorAll('#work .work-hero[data-video]');
   var io = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       var hero = entry.target, video = hero.querySelector('.work-hover__video');
@@ -92,7 +88,7 @@ function bindWorkScroll(handler) {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      document.querySelectorAll('#work .work-hero').forEach(hero => {
+      document.querySelectorAll('#work .work-hero[data-video]').forEach(hero => {
         hero.querySelector('video')?.pause();
         hero.classList.remove('is-open');
         hero.setAttribute('aria-pressed', 'false');

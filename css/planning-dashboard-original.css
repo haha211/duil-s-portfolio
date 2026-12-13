@@ -1,0 +1,701 @@
+/* ══ 토스(TDS) 디자인 시스템 기반 ═══════════════════════════════
+   정본 = `DESIGN.md`. 값을 고치면 `python design_check.py` 로 대조할 것.
+
+   [검증] 라이트 팔레트는 TDS Mobile / toss.im 실측값이다.
+   [확장] 다크 팔레트 · ok/warn/hold · hover 는 토스 문서에 없다.
+          같은 색상계에서 파생한 로컬 확장이며 검증값이 아니다.
+   ───────────────────────────────────────────────────────────── */
+:root{--header-h:54px}
+:root, :root[data-theme="light"]{
+  /* 중립 — canvas #ffffff · surface #f2f4f6 · border #e5e8eb [검증] */
+  --bg:#f2f4f6; --panel:#fff; --panel2:#f2f4f6; --hover:#e9ecef;
+  --line:#e5e8eb; --line2:#d1d6db;
+  /* 글자 — foreground · body [검증] */
+  --ink:#191f28; --ink2:#4e5968;
+  /* [확장] 토스 muted `#8b95a1` 은 흰 배경에서 3.0:1 이라 **AA(4.5:1) 미달**이다.
+     토스는 이 색을 16px 본문에 쓰지만 여기 라벨·화면ID 는 10~13px 라 실제로 안 읽힌다
+     (실측 180곳 미달). muted~body 사이로 한 단 내려 4.9:1 을 확보한 값. */
+  --dim:#66707d;
+  /* primary #3182f6 + weak 쌍 #e8f3ff/#1b64da [검증] */
+  --accent:#3182f6; --accent-h:#2272eb; --accent-w:#e8f3ff; --accent-wf:#1b64da;
+  --info:#3182f6;   --info-w:#e8f3ff;   --info-wf:#1b64da;
+  /* danger #e42939 [검증] · weak 쌍은 확장 */
+  --bad:#e42939;    --bad-w:#feecee;    --bad-wf:#c4192a;
+  /* 흰 글자를 얹는 **채움 배경** 전용. 원 primary #3182f6 은 흰 글자 3.71:1 이라
+     작은 버튼 AA 기준을 못 넘는다. weak-foreground 계열의 진한 파랑으로 5.41:1 을 확보했다. */
+  --accent-fill:#1b64da; --accent-fill-h:#1554b8; --bad-fill:#c4192a;
+  /* [확장] 사이드바 도구 식별색 — 테마별로 명도를 뒤집어야 읽힌다 */
+  --ic-img:#7c3aed; --ic-mail:#0369a1;
+  /* [확장] 토스에 없는 상태색 — primary/danger 와 같은 대역에서 파생 */
+  --ok:#0f9960;     --ok-w:#e5f6ee;     --ok-wf:#0b7a4c;
+  --warn:#e08b00;   --warn-w:#fef3e0;   --warn-wf:#a86400;
+  --hold:#7c5cd6;   --hold-w:#f0ebfc;   --hold-wf:#5b3fb5;
+  --mute:#8b95a1;   --mute-w:#f2f4f6;   --mute-wf:#4e5968;
+  --hi:#fef3e0;
+  /* [확장] §6 은 그림자 토큰을 승격하지 않는다 → 최소 1종만, 모달·토스트 전용 */
+  --sh:0 4px 16px rgba(25,31,40,.10);
+}
+/* [확장] 토스는 라이트 전용이다. 아래는 같은 색상계에서 파생한 야간용. */
+:root[data-theme="dark"]{
+  --bg:#17191f; --panel:#1e2128; --panel2:#252932; --hover:#2c313b;
+  --line:#2c313b; --line2:#3d434f;
+  --ink:#eef0f3; --ink2:#b0b8c1; --dim:#8b95a1;
+  --accent:#4d94ff; --accent-h:#6ba5ff; --accent-w:#1c3050; --accent-wf:#9cc4ff;
+  --info:#4d94ff;   --info-w:#1c3050;   --info-wf:#9cc4ff;
+  --bad:#ff5c6b;    --bad-w:#42222a;    --bad-wf:#ffa8b0;
+  --ok:#2bb673;     --ok-w:#16352a;     --ok-wf:#7ddcae;
+  --warn:#f0a83c;   --warn-w:#3d2f14;   --warn-wf:#f5c97a;
+  --hold:#9b7ff0;   --hold-w:#2c2445;   --hold-wf:#c6b3f8;
+  --mute:#6b7480;   --mute-w:#252932;   --mute-wf:#b0b8c1;
+  --hi:#3d2f14;
+  /* 다크에서는 채움을 어둡게 — 밝은 파랑 위 흰 글자는 3:1 이라 안 읽힌다 */
+  --accent-fill:#1b64da; --accent-fill-h:#1554b8; --bad-fill:#c4192a;
+  --ic-img:#a78bfa; --ic-mail:#38bdf8;
+  --sh:0 4px 16px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+/* 폰트 — 토스 UI 정본은 `Toss Product Sans` 지만 **재배포 권한이 없다**(DS 문서 명시).
+   §7 Do 가 시스템 폴백을 허용하므로 Pretendard 를 쓴다. */
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.6 "Pretendard","Pretendard Variable","Malgun Gothic",system-ui,sans-serif;
+  letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+/* 링크 — 흰 배경 위 글자는 primary(#3182f6, 3.7:1)가 아니라
+   토스 weak-foreground(#1b64da, 5.4:1)를 쓴다. 둘 다 검증값이고 용도가 다르다. */
+a{color:var(--accent-wf);text-decoration:none}
+a:hover{text-decoration:underline}
+.num{font-variant-numeric:tabular-nums}
+
+/* 버튼 — 토스 button-small 8px radius · 굵기 600. 높이는 데스크톱 밀도를 유지한다
+   (DS §8: 웹에서 56px 모바일 컨트롤을 그대로 쓰지 말 것). */
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line2);
+  background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 14px;transition:.14s}
+button:hover{background:var(--hover);border-color:var(--line2)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+button.pri{background:var(--accent-fill);color:#fff;border-color:transparent}
+button.pri:hover{background:var(--accent-fill-h)}
+button.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+button.ghost{background:transparent;border-color:transparent;color:var(--ink2);font-weight:600}
+button.ghost:hover{background:var(--hover);color:var(--ink)}
+/* 토스 weak 버튼 — 틴트 배경 + 진한 파랑 글자 */
+button.weak{background:var(--accent-w);color:var(--accent-wf);border-color:transparent}
+button.weak:hover{background:var(--accent-w);border-color:var(--accent)}
+
+/* 회의록 편집기 — 좌 폼 / 우 실시간 미리보기 */
+#medWrap{display:grid;grid-template-columns:minmax(430px,1fr) 1fr;gap:16px;align-items:start}
+@media (max-width:1180px){#medWrap{grid-template-columns:1fr}}
+#medR{position:sticky;top:96px}
+#medPv{width:100%;height:calc(100vh - 190px);border:1px solid var(--line);
+  border-radius:14px;background:#fff}
+.medhead{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;margin:10px 0 14px}
+.medb{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 10px}
+.medb>.mh{display:flex;align-items:center;gap:6px;padding:8px 11px;border-bottom:1px solid var(--line)}
+.medb>.mb{padding:11px 13px}
+.medb>.mf{display:flex;align-items:center;gap:6px;padding:5px 11px 8px;font-size:11px}
+.medb input,.medb textarea,.medb select{width:100%}
+.medb textarea{min-height:0;line-height:1.55}
+.medside{border-left:3px solid var(--line2);padding-left:10px;margin-bottom:8px}
+.medside.yes{border-left-color:var(--ok)} .medside.no{border-left-color:var(--warn)}
+.medcols{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px}
+.medrows{display:flex;flex-direction:column;gap:5px}
+.medrow{display:grid;gap:5px;align-items:start}
+.medrow.stk{grid-template-columns:26px 1fr 70px}
+.medrow.stk .cellw{grid-column:2}
+.medrow .rn{padding-top:7px}
+.medrow .ra{display:flex;gap:2px}
+.medrow .cl{display:block;font-size:10.5px;margin-bottom:1px}
+.medvs>summary{cursor:pointer;padding:4px 0}
+.medvsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (max-width:900px){.medvsb{grid-template-columns:1fr}}
+.medopt{border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.meddli{display:grid;grid-template-columns:110px 1fr 96px 96px 28px;gap:4px;
+  align-items:start;margin-bottom:5px}
+@media (max-width:1400px){.meddli{grid-template-columns:1fr;gap:3px}}
+#medDirty{color:var(--warn);border-color:var(--warn)}
+
+/* 라디오 묶음 — 선택지가 2~3개인 모드 전환용 (회의록 탭) */
+.rd{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;font-size:12px;
+  border:1px solid var(--line2);border-radius:6px;background:var(--panel2);
+  color:var(--dim);cursor:pointer;user-select:none}
+.rd:hover{color:var(--ink)}
+.rd.on{border-color:var(--accent);color:var(--ink);background:var(--accent-w)}
+.rd input{margin:0;accent-color:var(--accent)}
+
+/* 입력 — 토스 text-field box 변형. surface 배경 + border, 포커스는 primary 링 */
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:100%;transition:.14s}
+input:hover,select:hover,textarea:hover{border-color:var(--line2)}
+input:focus,select:focus,textarea:focus{outline:none;background:var(--panel);
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-w)}
+:where(button,a,[role="button"],summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input::placeholder{color:var(--dim)}
+textarea{resize:vertical;min-height:84px;width:100%;line-height:1.6}
+input.wide{width:100%}
+input.unset,select.unset{background:var(--hi);border-color:var(--warn)}
+label.ck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+
+/* ── 헤더 ─────────────────────────────────────────────────── */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;
+  height:var(--header-h);padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line);
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+.brand,#btnAll,#stamp,#btnSearch,#btnTodo,#btnTheme,#btnCollect{flex:none}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.03em}
+.brand i{width:9px;height:9px;border-radius:4px;background:var(--accent);display:block}
+#btnSearch kbd{margin-left:4px;padding:1px 5px;border:1px solid var(--line2);border-radius:4px;
+  background:var(--panel2);color:var(--dim);font:10px/1.4 ui-monospace,Consolas,monospace}
+.tabs{display:flex;flex:none;gap:2px;background:var(--panel2);padding:3px;border-radius:10px}
+.tabs button{border:0;background:transparent;color:var(--ink2);border-radius:8px;
+  padding:5px 14px;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.tabs button:hover{background:var(--hover);color:var(--ink)}
+/* ⚠ 활성 탭을 `--bg` 로 두면 안 된다 — 트랙(`--panel2`) 과 같은 #f2f4f6 라 구분이 사라진다.
+   흰 알약 + 회색 트랙이 토스 weak 패턴에도 맞다. */
+.tabs button.on{background:var(--panel);color:var(--accent-wf);box-shadow:var(--sh)}
+.meta{color:var(--dim);font-size:12px}
+.sp{flex:1}
+
+main{display:grid;grid-template-columns:262px 1fr 360px;min-height:calc(100vh - var(--header-h))}
+main.full{grid-template-columns:1fr 360px}
+main.todo-off{grid-template-columns:262px 1fr 0}
+main.full.todo-off{grid-template-columns:1fr 0}
+
+/* ── TO-DO 레일 ───────────────────────────────────────────── */
+aside{border-left:1px solid var(--line);background:var(--panel);position:sticky;top:var(--header-h);
+  height:calc(100vh - var(--header-h));display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}
+main.todo-off aside{display:none}
+aside .th{display:flex;align-items:center;gap:7px;padding:10px 13px;border-bottom:1px solid var(--line);
+  flex-wrap:wrap}
+aside .th b{font-size:13px;font-weight:700}
+aside .th .fn{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dim)}
+aside select.days{padding:3px 7px;font-size:11.5px;max-width:120px}
+aside .dirty{color:var(--warn);font-size:11px;font-weight:600}
+/* TO-DO 헤더는 한 줄 고정 — 폭이 모자라면 줄바꿈이 아니라 파일명이 말줄임된다.
+   (날짜·잠금·편집이 두 줄로 갈리던 걸 한 줄로 합치면서 추가) */
+aside .th.tdh{flex-wrap:nowrap}
+aside .th.tdh .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+aside .th.tdh>select,aside .th.tdh>button,aside .th.tdh>.b,aside .th.tdh>.dirty{flex:none}
+aside .doc{flex:1;overflow:auto;padding:14px 16px;font-size:13px;line-height:1.75}
+aside textarea.raw{flex:1;width:100%;border:0;border-radius:0;background:var(--bg);
+  padding:14px 16px;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12.5px;
+  line-height:1.7;resize:none;min-height:0}
+aside textarea.raw:focus{box-shadow:none;border:0}
+/* 낮은 화면에서도 메모 입력과 도구 하단을 레일 스크롤로 접근한다. */
+aside .doc,aside textarea.raw{min-height:120px;flex-shrink:0}
+aside .th,aside .tools,aside .fo{flex-shrink:0}
+aside .fo{padding:8px 13px;border-top:1px solid var(--line);display:flex;gap:7px;align-items:center}
+/* 탭 스트립 — TO-DO + 메모들 + [+] */
+aside .tabstrip{display:flex;align-items:center;gap:3px;padding:7px 8px 0;overflow-x:auto;
+  border-bottom:1px solid var(--line);flex:none}
+aside .tabstrip::-webkit-scrollbar{height:0}
+/* 라벨만 말줄임하고 ×(닫기)는 항상 보이게 — flex 로 분리한다 */
+aside .tb{display:inline-flex;align-items:center;gap:5px;
+  border:1px solid transparent;border-bottom:0;background:transparent;color:var(--dim);
+  border-radius:8px 8px 0 0;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap;
+  max-width:132px;flex:none;position:relative;bottom:-1px}
+aside .tb:hover{background:var(--hover);color:var(--ink2)}
+aside .tb.on{background:var(--bg);color:var(--ink);border-color:var(--line);border-bottom:1px solid var(--bg)}
+/* 활성 탭 위쪽에 색 띠 — TO-DO 와 메모를 구분한다 (사이드바 도구 4종이 같은 색이라 헷갈렸다) */
+aside .tb.on{box-shadow:inset 0 2px 0 var(--tbc,transparent)}
+aside .tb.td{--tbc:#f59e0b}                        /* TO-DO — 주황 */
+aside .tb.mm{--tbc:#22c55e}                        /* 메모  — 초록 */
+aside .tb .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+aside .tb .x{opacity:.5;font-weight:400;font-size:14px;line-height:1;flex:none;padding:0 1px}
+aside .tb .x:hover{opacity:1;color:var(--bad)}
+aside .tb .d{color:var(--warn)}
+aside .tbadd{padding:5px 9px;font-size:13px;line-height:1}
+aside input.title{flex:1;min-width:0;font-size:13px;font-weight:600;padding:4px 8px}
+aside .ok-flash{animation:okflash 1.2s ease-out}
+@keyframes okflash{0%{background:var(--ok-w)}100%{background:transparent}}
+
+/* 서식 툴바 */
+aside .tools{display:flex;gap:3px;padding:6px 10px;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;align-items:center;flex:none}
+aside .tools button{padding:3px 8px;font-size:12px;border-radius:6px;min-width:28px;
+  background:transparent;border-color:transparent;color:var(--ink2)}
+aside .tools button:hover{background:var(--hover);border-color:var(--line2);color:var(--ink)}
+aside .tools .sep{width:1px;height:16px;background:var(--line2);margin:0 3px}
+aside .tools b{font-weight:700}
+aside .tools i{font-style:italic}
+aside .tools s{opacity:.8}
+
+/* 도움말 */
+.help h4{margin:18px 0 8px;font-size:12px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.help h4:first-child{margin-top:0}
+.help table{width:100%;border-collapse:collapse;font-size:12.5px}
+.help td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.help td:first-child{width:44%;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink2)}
+.help tr:last-child td{border-bottom:0}
+.help kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:var(--panel2);
+  border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:1px 6px}
+.help .tip{background:var(--panel2);border-left:3px solid var(--accent);border-radius:8px;
+  padding:10px 13px;margin:8px 0;font-size:12.5px;line-height:1.65}
+
+/* 렌더된 메모 */
+.doc code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:12px}
+.doc del{opacity:.55}
+.doc blockquote{margin:6px 0;padding:4px 0 4px 11px;border-left:2px solid var(--line2);color:var(--ink2)}
+.doc .ck{cursor:pointer;user-select:none;margin-right:6px}
+.doc .ck:hover{color:var(--accent)}
+.doc p.done{opacity:.5;text-decoration:line-through}
+.doc h1{font-size:13px;font-weight:700;margin:16px 0 8px;color:var(--accent-wf);
+  letter-spacing:-.01em;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.doc h1:first-child{margin-top:0}
+.doc h2{font-size:12.5px;font-weight:700;margin:15px 0 6px;color:var(--ink2)}
+.doc p{margin:0 0 3px;white-space:pre-wrap;word-break:break-word}
+.doc p.blank{height:7px;margin:0}
+.doc p.item{padding-left:16px;text-indent:-16px;margin:6px 0}
+.doc strong{color:var(--ink);font-weight:700}
+.doc a{word-break:break-all}
+.doc hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.doc .sec{color:var(--dim)}
+.mask-line{color:var(--dim);cursor:pointer;user-select:none;background:var(--panel2);
+  border-radius:4px;padding:1px 7px;display:inline-block;font-size:12px}
+.mask-line:hover{color:var(--ink2);background:var(--hover)}
+nav{border-right:1px solid var(--line);background:var(--panel);padding:12px 10px;
+  overflow-y:auto;max-height:calc(100vh - var(--header-h));position:sticky;top:var(--header-h)}
+nav .lbl{font-size:12px;color:var(--dim);font-weight:600;
+  padding:0 8px 8px}
+section.body{padding:24px;padding-bottom:60px;min-width:0}
+
+/* ── 프로젝트 카드 ─────────────────────────────────────────── */
+.pitem{padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;
+  border:1px solid transparent;transition:.14s}
+.pitem:hover{background:var(--hover)}
+.pitem.on{background:var(--accent-w);border-color:transparent}
+.pitem.on .nm{color:var(--accent-wf)}
+.pitem .nm{font-weight:600;font-size:13px;margin-bottom:6px;line-height:1.4}
+.pitem .sub{font-size:11px;color:var(--dim);display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.mini{height:4px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin:8px 0 6px}
+.mini i{display:block;height:100%}
+
+/* ── 카드 ─────────────────────────────────────────────────── */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-bottom:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card .k{font-size:12px;color:var(--dim);margin-bottom:6px;font-weight:600}
+.card .v{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.4;
+  font-variant-numeric:tabular-nums}
+.card .v small{font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0}
+.card.alert{border-color:transparent;background:var(--bad-w)}
+.card.alert .k{color:var(--bad-wf)}
+.card.alert .v{color:var(--bad-wf)}
+
+/* 섹션 제목 — 토스는 제목을 대문자·자간확대로 밀지 않는다. 크기·굵기로만 구분. */
+h2{font-size:15px;font-weight:600;margin:24px 0 8px;color:var(--ink);
+  letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 .c{font-weight:400;color:var(--dim);font-size:13px;letter-spacing:0}
+h2 button{letter-spacing:0}
+
+/* ── 진척 바 ──────────────────────────────────────────────── */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.job{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.job .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.job .t b{font-size:14px;font-weight:600}
+.job .t span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.job .t em{font-style:normal;font-size:16px;font-weight:700;color:var(--ink);margin-left:4px}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;transition:width .3s}
+.legend{margin-top:8px;font-size:11.5px;color:var(--dim);display:flex;gap:4px;flex-wrap:wrap}
+.legend b{font-weight:400;display:inline-flex;align-items:center;gap:4px}
+/* 점은 `--c`(진척바 구간과 같은 선명색), 글자는 `--f`(읽히는 진한 색).
+   currentColor 로 두면 글자를 어둡게 할 때 점까지 어두워져 바와 색이 어긋난다. */
+.legend b::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c)}
+
+/* ── 전체 프로젝트 화면 ───────────────────────────────────── */
+/* 프로젝트 1개 = 카드 1장. 안에 `.job`(테두리 카드)을 넣으면 테두리가 겹치므로
+   진척바는 `.jrow` 한 줄짜리로 압축해 넣는다. */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+  cursor:pointer;transition:.14s}
+.pcard:hover{background:var(--hover);border-color:var(--line2)}
+/* 제목줄은 한 줄 고정 — 넘치면 줄바꿈이 아니라 **이름이 말줄임**된다.
+   ⚠ wrap 이면 이름이 긴 프로젝트(이화 382px > 가용 379px)에서 배지만 아래로 떨어져
+     그 카드 제목줄만 24→57px 로 튄다. 전체 이름은 `title` 속성으로 남긴다. */
+.pcard .ph{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:nowrap}
+.pcard .ph b{font-size:14px;font-weight:600;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pcard .ph>.b{flex:none}
+.jrow{display:grid;grid-template-columns:44px 1fr 92px;align-items:center;gap:8px;margin-top:8px}
+.jrow .jn{font-size:12px;color:var(--dim);font-weight:600}
+.jrow .jv{font-size:11.5px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.jrow .jv em{font-style:normal;font-weight:700;color:var(--ink);font-size:13px;margin-left:4px}
+/* 카드 하단 바로가기. ⚠ 기존 `.lk`(모달 전용, `.modal .si .lk`)는 여기서 안 먹는다.
+   치수는 배지(`.b`)와 맞춰 어휘를 통일한다. */
+.pcard .plinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:8px;
+  border-top:1px solid var(--line)}
+.pcard .plinks a{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;
+  font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:var(--ink2);
+  text-decoration:none;white-space:nowrap;transition:.14s}
+.pcard .plinks a:hover{background:var(--hover);border-color:var(--dim);color:var(--ink)}
+
+/* ── 상태 색 (핵심: 눈으로 훑을 수 있게) ─────────────────────── */
+/* 각 상태가 3개를 세팅한다 — `--c` 선명색(점·테두리) · `--w` 틴트 배경 · `--f` 틴트 위 글자.
+   토스의 weak 쌍(#e8f3ff 배경 / #1b64da 글자) 규칙이다. 틴트 위에 선명색을 얹으면
+   대비가 3:1 도 안 나온다 → 배경은 `--w`, 글자는 반드시 `--f`. */
+.s-대기,.s-미검토,.s-검토전{--c:var(--mute);--w:var(--mute-w);--f:var(--mute-wf)}
+.s-작업중,.s-진행중{--c:var(--info);--w:var(--info-w);--f:var(--info-wf)}
+.s-작업완료,.s-반영완료,.s-확인완료,.s-완료{--c:var(--ok);--w:var(--ok-w);--f:var(--ok-wf)}
+.s-최종완료{--c:var(--ok);--w:var(--ok-w);--f:var(--ok-wf)}
+.s-수정필요{--c:var(--bad);--w:var(--bad-w);--f:var(--bad-wf)}
+.s-내용누락,.s-협의필요{--c:var(--warn);--w:var(--warn-w);--f:var(--warn-wf)}
+.s-보류{--c:var(--hold);--w:var(--hold-w);--f:var(--hold-wf)}
+.s-범위제외,.s-미착수{--c:var(--dim);--w:transparent;--f:var(--dim)}
+.s-O{--c:var(--ok);--w:var(--ok-w);--f:var(--ok-wf)}
+.s-X{--c:var(--bad);--w:var(--bad-w);--f:var(--bad-wf)}
+
+.b{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;
+  font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.b.c{border-color:transparent;background:var(--w);color:var(--f)}
+.b.fill{background:var(--bad-fill);color:#fff;border-color:transparent}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+
+/* 상태 선택 알약 — select 를 색 배지처럼. 토스 weak 배지(틴트 배경 + 진한 글자) 어휘. */
+select.chip{appearance:none;-webkit-appearance:none;border:1px solid transparent;
+  background:var(--w);color:var(--f);font-size:11.5px;font-weight:600;
+  padding:3px 20px 3px 8px;border-radius:6px;min-width:84px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
+                   linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 11px) 51%, calc(100% - 7px) 51%;
+  background-size:4px 4px, 4px 4px;background-repeat:no-repeat}
+/* ⚠ 배경이 불투명 틴트라 brightness() 를 쓰면 거의 흰색이 된다 → 테두리로만 반응 */
+select.chip:hover{border-color:var(--c)}
+select.chip:focus{border-color:var(--c);box-shadow:0 0 0 3px var(--w)}
+select.chip option{background:var(--panel);color:var(--ink);font-weight:400}
+select.chip.busy{opacity:.5}
+
+/* ── 리스트 ───────────────────────────────────────────────── */
+/* 메모 탭 하단 — 메일 다듬기. flex:none 이라 본문 아래에 붙는다 */
+aside .mailbox{flex:none;border-top:1px solid var(--line);background:var(--panel);
+  border-left:3px solid transparent}
+/* 세 도구가 같은 색이라 헷갈렸다 → 좌측 바 + 아이콘 색으로 구분한다.
+   접었을 때도 바가 보이므로 한눈에 어느 도구인지 안다. */
+aside .mailbox.ig{border-left-color:#8b5cf6}      /* 이미지 생성 — 보라 */
+aside .mailbox.ml{border-left-color:#0ea5e9}      /* 메일 다듬기 — 하늘 */
+aside .mailbox.ig.open{background:color-mix(in srgb, #8b5cf6 6%, var(--panel))}
+aside .mailbox.ml.open{background:color-mix(in srgb, #0ea5e9 6%, var(--panel))}
+/* 아이콘 색은 테마별로 뒤집힌다 → 토큰으로 (라이트 진하게 / 다크 밝게) */
+aside .mailbox.ig .mlhead .ic{color:var(--ic-img)}
+aside .mailbox.ml .mlhead .ic{color:var(--ic-mail)}
+aside .mlhead{width:100%;display:flex;align-items:center;gap:8px;padding:8px 13px;background:none;
+  border:0;color:var(--ink);font-size:12px;cursor:pointer;text-align:left}
+aside .mlhead .ic{font-size:13px}
+aside .mlhead:hover{background:var(--hover)}
+aside .mlhead .meta{margin-left:auto}
+aside .mlbody{padding:0 13px 10px;display:flex;flex-direction:column;gap:7px}
+aside .mlbody textarea{height:88px;resize:vertical;font-size:12px;line-height:1.5;
+  background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+aside .mlrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+aside .mlnote{font-size:10.5px;opacity:.75}
+aside .mlbody select,aside .mlbody input{font-size:12px;padding:5px 8px;
+  background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+aside .igshot{width:100%;border:1px solid var(--line);border-radius:8px;display:block;
+  background:var(--bg);max-height:240px;object-fit:contain}
+aside .mlout{max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+  font-size:12px;line-height:1.6;background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:9px 11px}
+/* 설정 — 검토사이트 여러 벌 편집 */
+.rvbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--panel)}
+.rvrow{display:flex;gap:6px;align-items:center;margin:0 0 6px;flex-wrap:wrap}
+.rvrow input,.rvrow select{font-size:12px;padding:5px 7px}
+/* 수정목록 — 좌 대장 / 우 후보 2단. 좁으면 세로로 쌓인다 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:1180px){.grid2{grid-template-columns:1fr}}
+/* 브라우저 전체 폭 대신 본문에 남은 공간으로 열 수를 정한다. 긴 원문은 열 안에서 줄바꿈한다. */
+.grid2.changes-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
+.changes-grid>div{min-width:0}
+.changes-grid .row{flex-wrap:wrap}
+.changes-grid .row .mn{flex:1 1 280px;overflow-wrap:anywhere}
+.changes-grid .row .sid{min-width:0;flex:0 1 104px;overflow-wrap:anywhere}
+.changes-grid [data-act]{flex:1 1 260px;min-width:0;max-width:100%}
+.changes-grid .bar>input,.changes-grid .bar>select{max-width:100%}
+.activity-filters label{display:flex;gap:6px;align-items:center;color:var(--dim)}
+.activity-filters input,.activity-filters select{max-width:100%;min-width:0}
+.activity-filters #activityQuery{flex:1 1 240px}
+.activity-list h3{font-size:14px;font-weight:600;margin:24px 0 8px}
+.activity-item{margin-bottom:8px;min-width:0;overflow-wrap:anywhere}
+.activity-item .bar{margin-bottom:8px}
+.activity-item .bar:last-child{margin:8px 0 0}
+.activity-item time{font-size:12px;color:var(--dim)}
+.activity-item details{margin-top:8px}
+.activity-item summary{cursor:pointer;color:var(--ink2)}
+.activity-item table{width:100%;table-layout:fixed}
+.activity-item table.grid td,.activity-item table.grid th{white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}
+.activity-item table.grid tbody th{position:static}
+.activity-item table.grid th:first-child{width:20%}
+.lbl2{font-size:12px;font-weight:600;color:var(--dim);margin:0 0 8px 2px}
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row.click{cursor:pointer;transition:.12s}
+.row.click:hover{background:var(--hover)}
+.row .sid{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;
+  color:var(--dim);min-width:104px;padding-top:2px}
+.row .mn{flex:1;min-width:0}
+.row .mn .t{font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row .mn .m{font-size:13px;color:var(--ink2);margin-top:4px;white-space:pre-wrap;line-height:1.55}
+.row .mn .m.q{padding-left:8px;border-left:2px solid var(--line2)}
+.row.draft{box-shadow:inset 3px 0 var(--warn)}
+
+/* DPAPI 참조 — 값 표시와 수정은 분리한다. 수정 모달을 닫으면 평문 DOM도 함께 제거된다. */
+aside .secret-line{display:flex;align-items:center;gap:6px}
+aside .secret-line .secret-ref{flex:1;min-width:0}
+aside .secret-line .secret-tools{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+aside .secret-line .secret-tools .sm{padding:3px 7px;white-space:nowrap}
+aside .secret-line .secret-copy{font-family:ui-monospace,"SF Mono",Consolas,monospace}
+@media(max-width:430px){
+  aside .secret-line{flex-wrap:wrap}
+  aside .secret-line .secret-ref{flex-basis:100%}
+}
+.modal .secret-form{padding:22px 24px}
+.modal .secret-form>label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink2)}
+.modal .secret-form textarea{display:block;width:100%;min-height:132px;resize:vertical;padding:11px 12px;
+  background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  font:13px/1.6 ui-monospace,"SF Mono",Consolas,monospace}
+.modal .secret-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-w)}
+.modal .secret-form .note{margin:9px 0 18px}
+.secret-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* 할 일 롤업 (전체 프로젝트 화면) — 접힌 상태에서도 건수·프로젝트별 분해가 보이게
+   summary 에 다 넣는다. 펼치지 않고도 판단이 되게 하려는 것. */
+details.rollup{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  margin-bottom:8px;overflow:hidden}
+details.rollup>summary{cursor:pointer;padding:12px 16px;display:flex;align-items:center;
+  gap:8px;flex-wrap:wrap;list-style:none;transition:.12s}
+details.rollup>summary::-webkit-details-marker{display:none}
+details.rollup>summary::before{content:"▸";color:var(--dim);font-size:11px}
+details.rollup[open]>summary::before{content:"▾"}
+details.rollup>summary:hover{background:var(--hover)}
+details.rollup>summary b{font-size:14px;font-weight:600}
+details.rollup .rows{border:0;border-radius:0;border-top:1px solid var(--line)}
+.actionq{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.actionq .qfold>summary{list-style:none}
+.actionq .qfold>summary::-webkit-details-marker{display:none}
+.actionq .qhead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;cursor:pointer}
+.actionq .qhead:hover{background:var(--panel2)}
+.actionq h2{margin:0 0 4px;border:0;padding:0}
+.qheadside{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;text-align:right}
+.qcap{font-size:12px;color:var(--dim);font-weight:600}
+.qtoggle{min-width:48px;font-size:12px;font-weight:700;color:var(--accent)}
+.qtoggle::before{content:"펼치기 ↓"}
+.qfold[open] .qtoggle::before{content:"접기 ↑"}
+.qbody{border-top:1px solid var(--line)}
+.qfilters{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;padding:10px 16px;background:var(--panel2)}
+.qfilters select{font-size:12px;min-width:112px;padding:6px 9px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.actionq .rows{border:0;border-top:1px solid var(--line);border-radius:0}
+.qrow{flex-wrap:wrap;gap:8px}
+.qjump{display:flex;gap:16px;align-items:flex-start;flex:1;min-width:0;cursor:pointer}
+.qjump:hover .m>b{text-decoration:underline;text-underline-offset:2px}
+.qrow .sid{min-width:88px}
+.qrow .m{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qcontext{color:var(--dim);font-size:12px}
+.qcontext::before{content:"— ";color:var(--line2)}
+.qquick{margin-left:auto;flex:none}
+.qedit{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;flex-basis:100%}
+.qedit label{display:flex;flex-direction:column;gap:4px}
+.qedit label>span{font-size:11px;color:var(--dim);font-weight:600}
+.qedit select,.qedit input{font-size:12px;padding:6px 8px;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;min-width:108px}
+.qedit input[data-qowner]{width:124px}
+.qedit input[data-qdue]{width:142px}
+.actionq>.note{margin:0;border-radius:0;border-width:1px 0 0}
+@media(max-width:900px){.actionq .qhead{align-items:flex-start;flex-direction:column}.qfilters{justify-content:flex-start}}
+.empty{padding:32px;color:var(--dim);font-size:13px;text-align:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px}
+
+/* ── 대화 (실행 탭) ───────────────────────────────────────────
+   🚫 말풍선 색·모양을 새로 짓지 않는다. DESIGN.md 토큰만 쓴다.
+   내 말 = 토스 weak 쌍(--accent-w 배경 / --accent-wf 글자) · 답 = 패널 + 테두리 */
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px;min-height:220px;max-height:calc(100vh - 400px);overflow:auto;margin-bottom:8px}
+.chat .empty{border:0;background:none;padding:24px}
+.msg{display:flex;margin-bottom:16px}
+.msg.me{justify-content:flex-end}
+.msg .bub{max-width:min(680px,86%);border-radius:14px;padding:10px 14px;
+  font-size:14px;line-height:1.7;word-break:break-word}
+/* ⚠ pre-wrap 은 **글자가 들어가는 곳에만** 건다. `.bub` 에 걸면 템플릿 리터럴의
+   들여쓰기·개행까지 그대로 그려져 한 줄짜리 답이 250px 짜리 빈 상자가 된다(실측). */
+.msg.me .bub{background:var(--accent-w);color:var(--accent-wf);font-weight:600;white-space:pre-wrap}
+.msg.ai .bub{background:var(--panel2);border:1px solid var(--line);color:var(--ink);width:100%}
+.msg.ai .tx{white-space:pre-wrap}
+/* 도구 사용 — 본문이 아니라 곁가지다. 흐리게, 한 줄씩 */
+.msg .tools{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+.msg .tools span{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatin{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.chatin textarea{min-height:0;font-size:14px}
+
+/* ── 표 ───────────────────────────────────────────────────── */
+.tblwrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--panel);
+  max-height:calc(100vh - 250px)}
+table.grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.grid th,table.grid td{padding:8px 16px;text-align:left;border-bottom:1px solid var(--line)}
+table.grid th{background:var(--panel2);font-weight:600;font-size:12px;color:var(--ink2);
+  position:sticky;top:0;z-index:5;white-space:nowrap;
+  box-shadow:inset 0 -1px 0 var(--line)}
+table.grid tbody tr{transition:.1s}
+table.grid tbody tr:hover{background:var(--hover)}
+table.grid tbody tr:last-child td{border-bottom:0}
+table.grid td.sid{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;
+  color:var(--dim);white-space:nowrap}
+table.grid td.mn{max-width:420px}
+table.grid td.st{font-size:11px;white-space:nowrap;width:74px}
+tr.flash{animation:flash 1.4s ease-out}
+/* 칩 옆 산출물 링크(설계서·시안·퍼블). ⚠ `.lk` 는 `.modal .si` 로 스코프돼 표에선 안 먹는다.
+   ⚠ 칩(min-width 84)에 padding 16 이면 셀이 좁아 `↗` 가 **아래로 밀려 행 높이가 뛴다** —
+     칩 셀만 nowrap + 오른쪽 여백을 줄여 한 줄에 붙인다. */
+table.grid td.ch{white-space:nowrap;padding-right:8px}
+td .lnk{font-size:11px;color:var(--accent-wf);text-decoration:none;padding:0 3px}
+td .lnk:hover{text-decoration:underline}
+.rds{display:inline-flex;gap:4px;flex-wrap:wrap}
+@keyframes flash{0%{background:var(--ok-w)}100%{background:transparent}}
+
+/* ── 갤러리 ───────────────────────────────────────────────── */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:13px}
+.th{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  cursor:pointer;transition:.15s}
+.th:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--sh)}
+.th .im{height:126px;background:var(--panel2);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;color:var(--dim);font-size:11.5px}
+.th .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.th .cap{padding:9px 11px;font-size:11.5px;line-height:1.45}
+.th .cap b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10px;
+  color:var(--dim);margin-bottom:2px}
+
+/* ── 모달 ─────────────────────────────────────────────────── */
+.mask{position:fixed;inset:0;background:rgba(25,31,40,.55);backdrop-filter:blur(3px);
+  z-index:60;display:none;padding:24px;overflow:auto}
+.mask.on{display:block}
+.modal{max-width:1120px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.modal.search-modal{max-width:820px}
+.modal .hd{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.modal .hd .sid{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--dim)}
+.modal .hd b{font-size:16px;font-weight:600}
+.modal .bd{display:grid;grid-template-columns:1fr 340px}
+.modal .pv{background:var(--panel2);max-height:76vh;overflow:auto;position:relative}
+.modal .pv img{width:100%;display:block}
+.modal .pv iframe{width:100%;height:76vh;border:0;display:block;background:var(--panel2)}
+.modal .srcbar{display:flex;gap:6px;align-items:center;padding:7px 12px;
+  border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.modal .srcbar .seg{display:flex;gap:2px;background:var(--panel2);padding:2px;border-radius:8px}
+.modal .srcbar .seg button{border:0;background:transparent;color:var(--ink2);border-radius:6px;
+  padding:4px 12px;font-size:12px;font-weight:600}
+/* ⚠ 여기도 `--bg` 는 트랙과 같은 색이라 안 보인다 — 헤더 탭과 같은 이유 */
+.modal .srcbar .seg button.on{background:var(--panel);color:var(--accent-wf);box-shadow:var(--sh)}
+.modal .srcbar .seg button:disabled{opacity:.35}
+.modal .hint{position:absolute;left:0;right:0;bottom:0;padding:9px 13px;font-size:12px;
+  background:var(--panel);border-top:1px solid var(--line);color:var(--ink2);
+  display:flex;gap:9px;align-items:center}
+.modal .si{padding:16px 20px;border-left:1px solid var(--line);font-size:12.5px;
+  max-height:76vh;overflow:auto}
+.modal .si dt{color:var(--dim);font-size:11px;margin-top:15px;font-weight:600;letter-spacing:.03em}
+.modal .si dt:first-child{margin-top:0}
+.modal .si dd{margin:4px 0 0}
+.modal .si .lk{display:block;margin-top:7px}
+.modal .mrow{display:flex;align-items:center;gap:9px;margin:5px 0}
+.modal .mrow span.l{width:66px;font-size:11.5px;color:var(--dim)}
+
+/* 통합 검색 — 같은 모달 셸을 쓰되 결과 탐색에 맞춘 단일 컬럼 */
+.gsearch{max-width:820px;margin:0 auto}
+.gsbar{display:grid;grid-template-columns:1fr 130px;gap:8px;padding:16px 20px 10px}
+.gsbar input{font-size:16px;padding:11px 14px}
+.gsbar select{font-size:13px}
+.gsmeta{padding:0 20px 9px;color:var(--dim);font-size:12px}
+.gsresults{max-height:min(62vh,620px);overflow:auto;border-top:1px solid var(--line)}
+.gsitem{width:100%;display:grid;grid-template-columns:76px 1fr 52px;gap:12px;align-items:center;
+  text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:11px 20px;background:var(--panel)}
+.gsitem:last-child{border-bottom:0}
+.gsitem:hover,.gsitem.on{background:var(--accent-w)}
+.gskind{font-size:11px;font-weight:700;color:var(--accent-wf)}
+.gstext{min-width:0;display:flex;flex-direction:column}
+.gstext b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.gstext small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:11.5px;font-weight:400}
+.gsopen{font-size:11px;color:var(--dim);text-align:right}
+.gshint{display:flex;align-items:center;gap:14px;padding:9px 20px;border-top:1px solid var(--line);
+  background:var(--panel2);color:var(--dim);font-size:11px}
+.gshint b{color:var(--ok-wf)}
+.search-hit{animation:searchHit 1.8s ease-out;outline:3px solid var(--accent);outline-offset:-3px}
+@keyframes searchHit{0%,35%{background:var(--accent-w)}100%{background:transparent}}
+
+/* ── 기타 ─────────────────────────────────────────────────── */
+.err{color:var(--bad-wf);font-size:13px;background:var(--bad-w);border:1px solid transparent;
+  border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.note{color:var(--dim);font-size:13px;margin:0 0 16px}
+.warnbox{background:var(--hi);border:1px solid transparent;border-radius:10px;padding:12px 16px;
+  font-size:13px;margin-bottom:16px;color:var(--warn-wf)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--panel2);
+  padding:2px 6px;border-radius:4px;color:var(--ink2)}
+.fld{display:grid;grid-template-columns:158px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.fld > label{font-size:13px;color:var(--ink2)}
+.pbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px;margin-bottom:16px}
+.pbox h3{margin:0 0 16px;font-size:16px;display:flex;gap:8px;align-items:center;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar.stick{position:sticky;top:var(--header-h);z-index:12;background:var(--bg);
+  padding:12px 0;margin:-12px 0 12px}
+.toast{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px}
+.toast div{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ok);
+  border-radius:10px;padding:12px 16px;font-size:13px;box-shadow:var(--sh);max-width:440px;
+  animation:slide .2s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.toast div.bad{border-left-color:var(--bad)}
+.toast div.warn{border-left-color:var(--warn)}
+
+@media(max-width:1200px){ main{grid-template-columns:262px 1fr 0} main aside{display:none} }
+@media(max-width:900px){
+  main,main.full,main.todo-off{grid-template-columns:1fr}
+  nav{position:sticky;top:var(--header-h);z-index:20;max-height:none;display:flex;gap:8px;
+    overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  nav .lbl{display:none}.pitem{min-width:220px;margin:0}section.body{padding:16px}
+  .modal .bd{grid-template-columns:1fr} .modal .si{border-left:0;border-top:1px solid var(--line)}
+  .gsbar{grid-template-columns:1fr}.gsitem{grid-template-columns:58px 1fr}.gsopen{display:none}
+}
+
+/* 주간보고: 선택한 이력만 본문에 추가한다. */
+.weekly-suggestions{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.weekly-suggestions[hidden]{display:none}
+.weekly-suggestions .note,.weekly-candidate{overflow-wrap:anywhere}
+.weekly-candidates{max-height:440px;overflow:auto;margin:12px 0;border-top:1px solid var(--line)}
+.weekly-candidates h3{font-size:13px;margin:12px 0}
+.weekly-candidate{padding:12px 0;border-bottom:1px solid var(--line)}
+.weekly-candidate label{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.6}
+.weekly-candidate input[type=checkbox]{flex:none;width:16px;height:16px;margin:4px 0 0}
+.weekly-candidate .note,.weekly-candidate .meta{margin:6px 0 0 26px}
+
+/* 회의록 후속 조치 후보와 읽기 전용 근거 */
+.chg-bulk-bar{padding:8px 0 16px}
+.chg-bulk-bar .bar{margin:0 0 8px}
+.chg-select{display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer}
+.chg-select input{margin:0;accent-color:var(--accent-fill)}
+.changes-grid .row.bulk-selected{background:var(--accent-w)}
+.change-bulk-panel{padding:16px 24px;min-width:0}
+.change-bulk-panel>.bar{margin:16px 0}
+.cb-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.cb-fields label{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:13px}
+.cb-fields input,.cb-fields select{width:100%;min-width:0}
+.cb-results{max-height:44vh;overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px}
+.cb-item{padding:16px;overflow-wrap:anywhere}
+.cb-item+.cb-item{border-top:1px solid var(--line)}
+.cb-item>b{display:block;font-size:13px;margin-bottom:8px}
+.cb-diff{display:grid;grid-template-columns:72px minmax(0,1fr) 16px minmax(0,1fr);gap:8px;font-size:13px;margin-top:6px}
+.cb-diff>span:first-child{color:var(--ink2)}
+.cb-diff strong{font-weight:600}
+@media(max-width:600px){.change-bulk-panel{padding:16px}.cb-diff{grid-template-columns:1fr 16px 1fr}.cb-diff>span:first-child{grid-column:1/-1}}
+.meeting-actions{padding:16px 24px;min-width:0}
+.ma-file{overflow-wrap:anywhere;margin-bottom:12px}
+.ma-list{max-height:56vh;overflow:auto;margin-bottom:16px}
+.ma-item{padding:16px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
+.ma-item[data-existing=true]{background:var(--panel2)}
+.ma-item>label,.ma-fields label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink2)}
+.ma-item>textarea{width:100%;margin:6px 0 12px;resize:vertical}
+.ma-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:12px}
+.ma-fields input,.ma-fields select{width:100%;min-width:0}
+.ma-item summary{cursor:pointer;color:var(--ink2);font-size:12px}
+.ma-item pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12px;background:var(--panel2);padding:12px;border-radius:8px}
+.ma-preview{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px}
