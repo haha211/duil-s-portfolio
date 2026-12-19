@@ -241,6 +241,41 @@ body.overlay-on .thumb-item:focus-visible {
   }
 }
 
+@media (max-width: 1080px) and (max-height: 500px) and (orientation: landscape) {
+  .hero-message {
+    left: 20px;
+    top: 104px;
+    width: min(500px, calc(100% - 212px));
+    padding: 12px 16px;
+    transform: none;
+  }
+
+  .hero-message__eyebrow { margin-bottom: 8px; font-size: 10px; }
+  .hero-message h1 { font-size: clamp(19px, 3.2vw, 28px); line-height: 1.25; }
+  .hero-message__summary { margin-top: 8px; font-size: 13px; line-height: 1.45; }
+  .hero-message__link { margin-top: 10px; font-size: 13px; }
+
+  .thumbs,
+  .scroll-hint {
+    right: 20px;
+    left: auto;
+    width: 156px;
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    bottom: 38px;
+  }
+
+  .thumb { width: 100%; height: clamp(36px, 13vh, 66px); }
+  .thumb-cap { font-size: 11px; }
+  .scroll-hint { bottom: 15px; font-size: 11px; text-align: center; }
+  .scroll-word,
+  .work-titles { display: none; }
+}
+
 /* 첫 화면 오버레이와 포털의 클릭 영역. JS가 추가하던 중복 스타일을 한곳에 둔다. */
 .work-overlay { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
 .thumbs { position: absolute; z-index: 60; }
