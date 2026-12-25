@@ -68,7 +68,7 @@ dialog .gsbar { grid-template-columns: 1fr; }
 #meeting-notes { height: 48vh; padding: 10px; font: 12px/1.65 ui-monospace,Consolas,monospace; }
 #minutes-output { padding: 12px 16px; }
 #report-week { width: 65px; }
-#runTools { margin-top: 16px; }
+[data-tool="ia"]:not([hidden]) + #runTools { margin-top: 16px; }
 #runTools button.on { color: var(--accent-wf); background: var(--accent-w); }
 #stageDetail .sid { min-width: 70px; }
 @media (max-width: 1200px) {
