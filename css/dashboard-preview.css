@@ -50,6 +50,13 @@ dialog .gsbar { grid-template-columns: 1fr; }
 .weekly-layout { display: grid; gap: 14px; }
 .tool-result table.grid { min-width: 0; }
 .tool-result td, .tool-result p { overflow-wrap: anywhere; }
+.ia-workbench {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.ia-workbench > * { min-width: 0; }
 .wireframe { padding: 14px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; }
 .wireframe strong, .wireframe small { display: block; margin-bottom: 6px; }
 .wire-search, .wire-row, .wire-body { border: 1px solid var(--line2); padding: 8px 12px; margin: 5px 0; background: var(--panel); }
@@ -61,7 +68,7 @@ dialog .gsbar { grid-template-columns: 1fr; }
 #meeting-notes { height: 48vh; padding: 10px; font: 12px/1.65 ui-monospace,Consolas,monospace; }
 #minutes-output { padding: 12px 16px; }
 #report-week { width: 65px; }
-#runTools { margin-bottom: 16px; }
+#runTools { margin-top: 16px; }
 #runTools button.on { color: var(--accent-wf); background: var(--accent-w); }
 #stageDetail .sid { min-width: 70px; }
 @media (max-width: 1200px) {
@@ -77,12 +84,27 @@ dialog .gsbar { grid-template-columns: 1fr; }
   #body .bar.stick { position: static; }
   main.show-rail aside { top: 0; height: 100dvh; z-index: 40; }
   .fld { grid-template-columns: minmax(0,1fr); }
+  .preview-guide { margin-bottom: 12px; padding: 10px 12px; }
+  #ia-form { padding: 12px; }
+  #ia-paths { height: 100px; }
 }
 @media (max-width: 420px) {
   header { gap: 3px; }
   .brand { font-size: 13px; gap: 4px; }
   header button.sm { padding-inline: 6px; }
   .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 360px) {
+  header { gap: 2px; padding-inline: 6px; }
+  #btnCollect { padding-inline: 6px; }
+  #main:has([data-tool="ia"]:not([hidden])) #nav .pitem { min-width: 0; flex: 1; padding: 8px; }
+  #main:has([data-tool="ia"]:not([hidden])) #nav .nm { margin: 0; }
+  #main:has([data-tool="ia"]:not([hidden])) #nav :is(.mini, .sub) { display: none; }
+  .preview-guide { margin-bottom: 8px; padding-block: 8px; }
+  #ia-form { padding-block: 9px; }
+  #ia-form > .lbl2 { margin-top: 6px; }
+  #ia-paths { height: 86px; }
+  #ia-hint { margin-bottom: 5px; }
 }
 .row:has(+ .empty[hidden]) { border-bottom: 0; }
 .transcript { white-space: pre-wrap; }

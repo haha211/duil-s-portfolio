@@ -34,7 +34,14 @@ h1 span { display: block; margin-top: 12px; font-size: clamp(14px, 1.5vw, 18px);
 .entry time { flex: 0 0 auto; color: #636b6b; font-size: 14px; }
 .plain-list { margin: 0; padding: 0; list-style: none; }
 .plain-list li { padding: 11px 0; border-top: 1px solid #e5e7e7; }
-.award-proof { display: inline-block; margin-top: 20px; color: #176c70; font-weight: 700; text-underline-offset: 4px; }
+.resume-section > .award-note { margin-bottom: 14px; font-size: 14px; }
+#awards-heading, .award-certificate { scroll-margin-top: 20px; }
+.award-certificate summary { cursor: pointer; color: #176c70; font-weight: 700; word-break: keep-all; }
+.award-certificate summary:focus-visible { outline: 2px solid #176c70; outline-offset: 5px; }
+.award-certificate figure { width: min(100%, 450px); margin: 14px 0 0; }
+.award-certificate figure a { display: block; }
+.award-certificate img { display: block; width: 100%; height: auto; border: 1px solid #d3d7d7; }
+.award-certificate figcaption { margin-top: 8px; color: #454b4b; font-size: 14px; }
 .resume-section > p { margin: 0; color: #454b4b; }
 footer { margin-top: 42px; }
 footer a { color: #176c70; font-weight: 700; text-decoration: none; }
@@ -49,7 +56,7 @@ footer a { color: #176c70; font-weight: 700; text-decoration: none; }
 @media print {
   body { background: #fff; }
   .resume-page { width: 100%; padding: 0; }
-  .back-link, footer { display: none; }
+  .back-link, footer, .award-certificate figure, .resume-section > .award-note { display: none; }
   .resume-header { padding-bottom: 28px; }
   .resume-section { padding: 24px 0 18px; break-inside: avoid; }
 }

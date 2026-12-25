@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>기획 대시보드 미리보기 | 강두일 포트폴리오</title>
-  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=3f2957d06ad5">
+  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=2c725ba69c14">
   <script src="js/planning-tools.js" defer></script><script src="js/dashboard-preview.js?v=2d462658b73c" defer></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
     <section class="preview-guide" aria-labelledby="preview-guide-title">
       <div>
         <h2 id="preview-guide-title">예시 데이터로 체험</h2>
-        <p>메뉴에서 IA를 만들고 화면설계서와 검토 의견으로 이어가 보세요. 모든 입력은 이 브라우저 탭에서 처리합니다.</p>
+        <p>예시 메뉴로 IA부터 검토까지 체험합니다. 입력은 이 브라우저 탭에서 처리합니다.</p>
       </div>
       <div class="preview-guide__steps" role="group" aria-label="기획 체험 단계">
         <a href="#ia" data-preview-tool="ia">IA 생성</a>
@@ -251,20 +251,19 @@
 <form class="bar activity-filters" id="activityFilters"><label>종류 <select id="activityKind"><option value="">전체 종류</option></select></label><input aria-label="이력 검색" id="activityQuery" placeholder="작업 내용 검색" type="search"/><button class="pri">조회</button></form>
 <div aria-live="polite" class="activity-list" id="activityList"></div></section>
 <section aria-label="설정" data-tool="settings" hidden=""><div class="bar stick"><b>프로젝트 레지스트리</b><span class="sp"></span><span class="b">읽기 전용</span></div><div id="registryList"></div></section>
-<div hidden="" id="runTools"><h2>에이전트 실행 <span class="c">기획 산출물 제작</span></h2>
-<div class="bar"><span class="meta">프리셋</span><button class="sm" data-open="ia">IA 자동 제작</button><button class="sm" data-open="spec">화면설계서 제작</button><button class="sm" data-open="references">참고사이트 보드</button></div></div>
 <section aria-labelledby="ia-title" data-tool="ia" hidden="">
-
-<div class="note">메뉴 경로를 화면 ID가 있는 정보구조표로 바꿉니다. 게시판은 목록과 상세 화면으로 나뉩니다.</div>
-<article aria-label="생성한 IA" class="chat tool-result" id="ia-output"></article><form class="chatin tool-form" id="ia-form"><h2 id="ia-title">IA 자동 제작</h2>
+<div class="ia-workbench">
+<form class="chatin tool-form" id="ia-form"><h2 id="ia-title">IA 자동 제작</h2>
 <label class="lbl2" for="ia-paths">메뉴 경로</label>
-<p class="note" id="ia-hint">한 줄에 한 경로를 입력하세요. 단계는 &gt;로 나누고 게시판 끝에는 [게시판]을 붙입니다.</p>
+<p class="note" id="ia-hint">한 줄에 한 경로를 입력하세요. 단계는 &gt;로, 목록과 상세가 필요한 메뉴는 [게시판]으로 표시합니다.</p>
 <textarea aria-describedby="ia-hint" id="ia-paths" required="" rows="7">대학 소개 &gt; 인사말
 입학 안내 &gt; 모집요강
 입학 안내 &gt; 입학 공지 [게시판]
 대학 생활 &gt; 학사 일정</textarea>
 
 <div class="bar run-actions"><span class="sp"></span><button class="pri">IA 생성</button></div></form>
+<article aria-label="생성한 IA" class="chat tool-result" id="ia-output"></article>
+</div>
 <a class="next-tool" href="#spec">이 IA로 화면설계서 만들기 →</a>
 </section>
 <section aria-labelledby="minutes-title" data-tool="minutes" hidden="">
@@ -351,6 +350,8 @@
 
 <div class="bar run-actions"><span class="sp"></span><button class="pri">보드에 반영</button></div></form>
 </section>
+<div hidden="" id="runTools">
+<div class="bar"><span class="meta">기획 도구</span><button class="sm" data-open="ia">IA 자동 제작</button><button class="sm" data-open="spec">화면설계서 제작</button><button class="sm" data-open="references">참고사이트 보드</button></div></div>
 <p class="sr-only" id="tool-status" role="status"></p>
 </template>
 <dialog id="actionDialog" class="modal search-modal" aria-labelledby="dialogTitle">
