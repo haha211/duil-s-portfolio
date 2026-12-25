@@ -422,7 +422,9 @@ body.overlay-on .hero-message {
   position: absolute;
   right: 90px;
   bottom: 20px;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(706px, calc(100% - 590px));
   gap: 14px;
   align-items: flex-end;
   transition: opacity .25s ease, visibility .25s ease;
@@ -431,7 +433,8 @@ body.overlay-on .hero-message {
 .thumb-item {
   display: flex;
   flex-direction: column;
-  align-items: left;
+  align-items: stretch;
+  min-width: 0;
   gap: 6px;
   padding: 0;
   border: 0;
@@ -448,8 +451,8 @@ body.overlay-on .hero-message {
 }
 
 .thumb {
-  width: 130px;
-  height: 150px;
+  width: 100%;
+  aspect-ratio: 13 / 15;
   position: relative;
   overflow: hidden;
   background: #fdfdfd;
@@ -457,8 +460,7 @@ body.overlay-on .hero-message {
   box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: calc(100% + var(--thumb-bleed)) auto;
-  border: 1px solid rgba(0, 0, 0, .16);
+  background-size: cover;
   transition: border-color .2s ease;
 }
 
@@ -466,20 +468,24 @@ body.overlay-on .hero-message {
   border-color: #fff;
 }
 
-.thumb-item:nth-child(1) .thumb {
+.thumb-item[data-work="1"] .thumb {
   background-image: url('../img/fo-universities.webp');
 }
 
-.thumb-item:nth-child(2) .thumb {
+.thumb-item[data-work="2"] .thumb {
   background-image: url('../img/fo-dashboard.webp');
 }
 
-.thumb-item:nth-child(3) .thumb {
+.thumb-item[data-work="3"] .thumb {
   background-image: url('../img/fo01.png');
 }
 
-.thumb-item:nth-child(4) .thumb {
+.thumb-item[data-work="4"] .thumb {
   background-image: url('../img/fo02.png');
+}
+
+.thumb-item[data-work="5"] .thumb {
+  background-image: url('../img/fo03.png');
 }
 
 .work-titles {
@@ -562,11 +568,6 @@ body.overlay-on .scroll-word {
 @media (max-width:860px) {
   .nav {
     gap: 12px;
-  }
-
-  .thumb {
-    width: 100px;
-    height: 72px;
   }
 }
 
