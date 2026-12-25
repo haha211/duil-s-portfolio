@@ -28,17 +28,6 @@ body.overlay-on .thumb-item:focus-visible {
   background: rgba(0, 0, 0, .7);
 }
 
-.strengths-grid:has(.strength-card.is-active) .strength-note .note-panels .note-default {
-  display: none;
-}
-
-.strengths-grid:has(.strength-card[data-key="1"].is-active) .note-panel[data-key="1"],
-.strengths-grid:has(.strength-card[data-key="2"].is-active) .note-panel[data-key="2"],
-.strengths-grid:has(.strength-card[data-key="3"].is-active) .note-panel[data-key="3"],
-.strengths-grid:has(.strength-card[data-key="4"].is-active) .note-panel[data-key="4"] {
-  display: block;
-}
-
 .section-peek__close {
   align-self: flex-end;
   margin: 0 0 16px;

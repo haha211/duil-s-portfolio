@@ -255,21 +255,54 @@ ui.style.overflow = 'visible';
   const grid = document.getElementById('strengthsGrid');
   if (!grid) return;
   const cards = [...grid.querySelectorAll('.strength-card[data-key]')];
-  function select(card) {
-    const shouldOpen = !card.classList.contains('is-active');
+  const note = grid.querySelector('.strength-note');
+  const stories = [...note.querySelectorAll('.note-panel')];
+  const hover = window.matchMedia('(hover: hover)');
+  const singleColumn = window.matchMedia('(max-width: 560px)');
+  const stacked = window.matchMedia('(max-width: 900px)');
+  function showStory(card) {
+    const storyId = card?.getAttribute('aria-controls') || '';
+    stories.forEach(story => { story.hidden = story.id !== storyId; });
+  }
+  function setSelected(card) {
     cards.forEach(item => {
-      const active = shouldOpen && item === card;
+      const active = item === card;
       item.classList.toggle('is-active', active);
       item.setAttribute('aria-pressed', String(active));
     });
   }
+  function placeNote(card) {
+    if (singleColumn.matches && card) card.after(note);
+    else if (note.nextElementSibling !== cards.at(-1)) cards.at(-1).before(note);
+  }
+  singleColumn.addEventListener('change', () => placeNote(grid.querySelector('.strength-card.is-active')));
+  function select(card) {
+    const selected = card.classList.contains('is-active') ? null : card;
+    setSelected(selected);
+    showStory(selected || (hover.matches && card.matches(':hover') ? card : null));
+    placeNote(selected);
+    if (!selected || !stacked.matches) return;
+
+    requestAnimationFrame(() => {
+      if (!selected.classList.contains('is-active')) return;
+      const {top, bottom} = note.getBoundingClientRect();
+      const headerOffset = parseFloat(getComputedStyle(note).scrollMarginTop);
+      if (top >= headerOffset && bottom <= window.innerHeight) return;
+
+      const lenis = window.__lenis;
+      if (lenis) lenis.scrollTo(window.scrollY + top - headerOffset, {immediate: true, force: true});
+      else note.scrollIntoView({block: 'start', behavior: 'instant'});
+    });
+  }
   cards.forEach(card => {
     card.addEventListener('mouseenter', () => {
-      if (!window.matchMedia('(hover: hover)').matches) return;
-      cards.forEach(item => {
-        item.classList.remove('is-active');
-        item.setAttribute('aria-pressed', 'false');
-      });
+      if (!hover.matches) return;
+      setSelected(null);
+      placeNote(null);
+      showStory(card);
+    });
+    card.addEventListener('mouseleave', () => {
+      if (hover.matches) showStory(grid.querySelector('.strength-card.is-active'));
     });
     card.addEventListener('click', () => select(card));
     card.addEventListener('keydown', e => {

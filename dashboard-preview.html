@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>기획 대시보드 미리보기 | 강두일 포트폴리오</title>
-  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=c950926922b7">
+  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=4004dbeb5157">
   <script src="js/planning-tools.js" defer></script><script src="js/dashboard-preview.js?v=2d462658b73c" defer></script>
 </head>
 <body>
@@ -31,7 +31,10 @@
   <section class="body" id="body" aria-label="대시보드 본문">
     <section class="preview-guide" aria-labelledby="preview-guide-title">
       <div>
-        <h2 id="preview-guide-title">예시 데이터로 체험</h2>
+        <div class="preview-guide__heading">
+          <h2 id="preview-guide-title">예시 데이터로 체험</h2>
+          <a href="index.html#work">← 포트폴리오</a>
+        </div>
         <p>예시 메뉴로 IA부터 검토까지 체험합니다. 입력은 이 브라우저 탭에서 처리합니다.</p>
       </div>
       <div class="preview-guide__steps" role="group" aria-label="기획 체험 단계">
@@ -178,7 +181,7 @@
     <button class="mlhead" aria-controls="mailSample" aria-expanded="false"><span><span class="ic">✉</span> 메일 다듬기</span><span class="meta">펼치기</span></button>
     <div class="mlbody" id="mailSample" hidden><label for="mailDraft">초안 예시</label><textarea id="mailDraft" readonly>모바일 메뉴 수정했어요. 확인 부탁해요.</textarea><div class="note">정리 결과</div><p>모바일 메뉴의 선택 상태를 수정했습니다. 검토 후 의견을 부탁드립니다.</p></div>
   </div>
-  <div class="fo"><span class="meta" id="sideStatus" role="status">완료 0 / 3</span><span class="sp"></span><a href="index.html#work">← 포트폴리오</a></div>
+  <div class="fo"><span class="meta" id="sideStatus" role="status">완료 0 / 3</span></div>
 </aside>
 </main>
 <template id="home-main"><div class="bar"><b>대표 홈페이지</b><span class="b c s-진행중"><i class="dot"></i>진행중</span><span class="sp"></span>

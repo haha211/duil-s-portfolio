@@ -139,6 +139,7 @@
   const peeks = document.querySelectorAll('#work .section-peek');
   if (!peeks.length) return;
   const panels = new Map([...peeks].map(el => [el, el.querySelector('.section-peek__panel')]));
+  let activeTrigger = null;
   const placePanels = () => {
     const mobile = window.matchMedia('(max-width: 1080px)').matches;
     peeks.forEach(el => {
@@ -177,20 +178,32 @@
   const closeAllExcept = keep => {
     peeks.forEach(p => { if (p !== keep) setOpen(p, false); });
   };
+  const openPeek = (peek, trigger) => {
+    closeAllExcept(peek);
+    setOpen(peek, true);
+    activeTrigger = trigger;
+    const panel = panels.get(peek);
+    panel.querySelector('.section-peek__inner').scrollTop = 0;
+    panel.querySelector('.section-peek__close')?.focus({preventScroll: true});
+  };
+  const dismiss = () => {
+    closeAllExcept(null);
+    activeTrigger?.focus({preventScroll: true});
+    activeTrigger = null;
+  };
   peeks.forEach(peek => {
     const tab = peek.querySelector('.section-peek__tab');
     const panel = panels.get(peek);
+    panel?.setAttribute('data-lenis-prevent', '');
     if (!tab) return;
     tab.addEventListener('click', (e) => {
       e.stopPropagation();
-      const willOpen = !peek.classList.contains('is-open');
-      closeAllExcept(willOpen ? peek : null);
-      setOpen(peek, willOpen);
+      if (peek.classList.contains('is-open')) dismiss();
+      else openPeek(peek, tab);
     });
     panel?.querySelector('.section-peek__close')?.addEventListener('click', e => {
       e.stopPropagation();
-      setOpen(peek, false);
-      peek.closest('.work-section')?.querySelector('.work-btn')?.focus();
+      dismiss();
     });
     setOpen(peek, false);
   });
@@ -200,11 +213,7 @@
       e.stopPropagation();
       const section = btn.closest('.work-section');
       const peek = section && section.querySelector('.section-peek');
-      if (peek) {
-        closeAllExcept(peek);
-        setOpen(peek, true);
-        panels.get(peek)?.querySelector('.section-peek__close')?.focus();
-      }
+      if (peek) openPeek(peek, btn);
     });
   });
   document.addEventListener('click', (e) => {
@@ -213,13 +222,10 @@
     const insideBtn = e.target.closest('.work-btn');
     if (!insidePanel && !insideTab && !insideBtn) {
       closeAllExcept(null);
+      activeTrigger = null;
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const peek = document.activeElement.closest?.('.section-peek');
-      closeAllExcept(null);
-      if (peek) peek.querySelector('.section-peek__tab')?.focus();
-    }
+    if (e.key === 'Escape' && activeTrigger) dismiss();
   });
 })();

@@ -258,92 +258,19 @@
   text-align: center;
 }
 
-.strength-note .note-panels .note-panel {
-  display: none;
-}
+.note-panel[data-key] { text-align: left; }
 
-.strength-note .note-panels .note-panel.note-default {
-  display: block;
-}
-
-.strengths-grid:has(.strength-card[data-key="1"]:hover) .strength-note .note-panels .note-panel.note-default,
-.strengths-grid:has(.strength-card[data-key="1"] :focus-visible) .strength-note .note-panels .note-panel.note-default {
-  display: none;
-}
-
-.strengths-grid:has(.strength-card[data-key="1"]:hover) .strength-note .note-panels .note-panel[data-key="1"],
-.strengths-grid:has(.strength-card[data-key="1"] :focus-visible) .strength-note .note-panels .note-panel[data-key="1"] {
-  display: block;
-}
-
-.strengths-grid:has(.strength-card[data-key="2"]:hover) .strength-note .note-panels .note-panel.note-default,
-.strengths-grid:has(.strength-card[data-key="2"] :focus-visible) .strength-note .note-panels .note-panel.note-default {
-  display: none;
-}
-
-.strengths-grid:has(.strength-card[data-key="2"]:hover) .strength-note .note-panels .note-panel[data-key="2"],
-.strengths-grid:has(.strength-card[data-key="2"] :focus-visible) .strength-note .note-panels .note-panel[data-key="2"] {
-  display: block;
-}
-
-.strengths-grid:has(.strength-card[data-key="3"]:hover) .strength-note .note-panels .note-panel.note-default,
-.strengths-grid:has(.strength-card[data-key="3"] :focus-visible) .strength-note .note-panels .note-panel.note-default {
-  display: none;
-}
-
-.strengths-grid:has(.strength-card[data-key="3"]:hover) .strength-note .note-panels .note-panel[data-key="3"],
-.strengths-grid:has(.strength-card[data-key="3"] :focus-visible) .strength-note .note-panels .note-panel[data-key="3"] {
-  display: block;
-}
-
-.strengths-grid:has(.strength-card[data-key="4"]:hover) .strength-note .note-panels .note-panel.note-default,
-.strengths-grid:has(.strength-card[data-key="4"] :focus-visible) .strength-note .note-panels .note-panel.note-default {
-  display: none;
-}
-
-.strengths-grid:has(.strength-card[data-key="4"]:hover) .strength-note .note-panels .note-panel[data-key="4"],
-.strengths-grid:has(.strength-card[data-key="4"] :focus-visible) .strength-note .note-panels .note-panel[data-key="4"] {
-  display: block;
-}
-
-.strengths-grid:has(.strength-card[data-key="1"]:hover) .strength-note .note-panels .note-panel[data-key="1"],
-.strengths-grid:has(.strength-card[data-key="1"] :focus-visible) .strength-note .note-panels .note-panel[data-key="1"],
-.strengths-grid:has(.strength-card[data-key="2"]:hover) .strength-note .note-panels .note-panel[data-key="2"],
-.strengths-grid:has(.strength-card[data-key="2"] :focus-visible) .strength-note .note-panels .note-panel[data-key="2"],
-.strengths-grid:has(.strength-card[data-key="3"]:hover) .strength-note .note-panels .note-panel[data-key="3"],
-.strengths-grid:has(.strength-card[data-key="3"] :focus-visible) .strength-note .note-panels .note-panel[data-key="3"],
-.strengths-grid:has(.strength-card[data-key="4"]:hover) .strength-note .note-panels .note-panel[data-key="4"],
-.strengths-grid:has(.strength-card[data-key="4"] :focus-visible) .strength-note .note-panels .note-panel[data-key="4"] {
-  text-align: left;
-}
-
-.strengths-grid:has(.strength-card[data-key="1"]:hover) .strength-note .note-panels .note-panel[data-key="1"] .note-title,
-.strengths-grid:has(.strength-card[data-key="1"] :focus-visible) .strength-note .note-panels .note-panel[data-key="1"] .note-title,
-.strengths-grid:has(.strength-card[data-key="2"]:hover) .strength-note .note-panels .note-panel[data-key="2"] .note-title,
-.strengths-grid:has(.strength-card[data-key="2"] :focus-visible) .strength-note .note-panels .note-panel[data-key="2"] .note-title,
-.strengths-grid:has(.strength-card[data-key="3"]:hover) .strength-note .note-panels .note-panel[data-key="3"] .note-title,
-.strengths-grid:has(.strength-card[data-key="3"] :focus-visible) .strength-note .note-panels .note-panel[data-key="3"] .note-title,
-.strengths-grid:has(.strength-card[data-key="4"]:hover) .strength-note .note-panels .note-panel[data-key="4"] .note-title,
-.strengths-grid:has(.strength-card[data-key="4"] :focus-visible) .strength-note .note-panels .note-panel[data-key="4"] .note-title {
+.note-panel[data-key] .note-title {
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 
-.strengths-grid:has(.strength-card[data-key="1"]:hover) .strength-note .note-panels .note-panel[data-key="1"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="1"] :focus-visible) .strength-note .note-panels .note-panel[data-key="1"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="2"]:hover) .strength-note .note-panels .note-panel[data-key="2"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="2"] :focus-visible) .strength-note .note-panels .note-panel[data-key="2"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="3"]:hover) .strength-note .note-panels .note-panel[data-key="3"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="3"] :focus-visible) .strength-note .note-panels .note-panel[data-key="3"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="4"]:hover) .strength-note .note-panels .note-panel[data-key="4"] .note-desc,
-.strengths-grid:has(.strength-card[data-key="4"] :focus-visible) .strength-note .note-panels .note-panel[data-key="4"] .note-desc {
+.note-panel[data-key] .note-desc {
   font-weight: 400;
   font-size: clamp(16px, 1.5vw, 20px);
   letter-spacing: -0.01em;
-  line-height: 1.2;
   margin-top: 30px;
   text-align: left;
-  max-width: 40ch;
 }
 
 @media (max-width: 1380px) {
@@ -378,6 +305,7 @@
 @media (max-width: 900px) {
   .strengths-grid {
     grid-template-columns: repeat(3, 1fr);
+    overflow-anchor: none;
   }
 
   .strength-note {
@@ -385,6 +313,7 @@
     justify-self: center;
     width: min(480px, 100%);
     height: auto;
+    scroll-margin-top: 112px;
   }
 
   .note-title {

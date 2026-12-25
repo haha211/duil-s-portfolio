@@ -358,7 +358,7 @@
 .section-peek__panel {
   pointer-events: auto;
   position: absolute;
-  top: -303px;
+  top: -35.5vh;
   right: 0px;
   width: clamp(470px, 38vw, 650px);
   height: 81vh;
@@ -378,6 +378,7 @@
   display: flex;
   flex-direction: column;
   overflow: auto;
+  overscroll-behavior-y: contain;
   padding: 28px;
 }
 

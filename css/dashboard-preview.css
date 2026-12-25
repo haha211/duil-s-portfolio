@@ -17,6 +17,8 @@
   border-radius: 12px;
 }
 .preview-guide h2 { margin: 0 0 3px; }
+.preview-guide__heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.preview-guide__heading a { color: var(--accent-wf); font-size: 12px; font-weight: 700; }
 .preview-guide p { margin: 0; color: var(--dim); font-size: 13px; word-break: keep-all; }
 .preview-guide__steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .preview-guide__steps a {
