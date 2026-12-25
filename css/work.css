@@ -19,11 +19,13 @@
 #work .work-section {
   position: absolute;
   inset: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: center;
-  justify-content: flex-start;
-  padding: clamp(40px, 6vw, 100px);
-  gap: 6%;
+  padding-block: clamp(32px, 6vh, 76px);
+  padding-left: max(clamp(148px, 12vw, 184px), calc((100% - 1280px) / 2));
+  padding-right: max(clamp(56px, 6vw, 100px), calc((100% - 1280px) / 2));
+  gap: clamp(28px, 4vw, 64px);
   color: #fff;
   background: #000;
   overflow: hidden;
@@ -57,8 +59,8 @@
 .work-hero {
   position: relative;
   z-index: 2;
-  width: min(56vw, 820px);
-  margin-left: 8%;
+  min-width: 0;
+  width: 100%;
 }
 
 .work-hero[data-video] {
@@ -71,8 +73,11 @@
 }
 
 .work-hero__fg {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: 76vh;
+  margin-inline: auto;
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, .40);
   display: block;
@@ -111,17 +116,13 @@
 }
 
 .work-info {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: clamp(6vw, 9vw, 12vw);
-  width: min(40vw, 560px);
+  position: relative;
+  min-width: 0;
   z-index: 4;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  padding-left: 10.5vh;
 }
 
 .work-number {
@@ -132,7 +133,7 @@
 
 .work-heading {
   margin: 0;
-  width: 310px;
+  max-width: 100%;
   font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
   font-size: clamp(22px, 2.6vw, 40px);
@@ -146,6 +147,7 @@
   font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.55;
   color: #fff;
+  word-break: keep-all;
 }
 
 .work-proof {
@@ -162,12 +164,13 @@
 }
 
 .work-proof dt {
-  flex: 0 0 2.5em;
+  flex: 0 0 3.5em;
   color: #c3c3c3;
 }
 
 .work-proof dd {
   margin: 0;
+  word-break: keep-all;
 }
 
 .work-evidence {
@@ -260,6 +263,7 @@
   #work .work-section {
     position: relative;
     clip-path: none;
+    display: flex;
     flex-direction: column;
     text-align: center;
     padding-bottom: 100px;
@@ -268,6 +272,11 @@
   .work-hero {
     width: min(92vw, 720px);
     margin: 0 auto;
+  }
+
+  .work-hero__fg {
+    width: 100%;
+    max-height: none;
   }
 
   .work-info {
@@ -418,6 +427,60 @@ b.section-peek__desc {
   letter-spacing: 0;
   text-transform: none;
   margin: 10px 0 32px;
+}
+
+.section-peek__roles {
+  display: grid;
+  gap: 14px;
+  word-break: keep-all;
+}
+
+.section-peek__roles dt {
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.project-case {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.project-case h4,
+.project-case h5 {
+  font-size: inherit;
+}
+
+.project-case__evidence {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+
+.project-case__evidence dl {
+  display: grid;
+  gap: 8px;
+}
+
+.project-case__evidence dl > div {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  gap: 8px;
+}
+
+.project-case__evidence dt {
+  font-weight: 700;
+}
+
+.project-case a.section-peek__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: normal;
 }
 
 .section-peek__footer {

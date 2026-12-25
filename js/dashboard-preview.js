@@ -5,6 +5,7 @@
   const overview = $('[data-tool="operations"]');
   const view = $('#projectView');
   const dialog = $('#actionDialog');
+  const previewLinks = $$('[data-preview-tool]');
   const narrow = matchMedia('(max-width: 1200px)');
   const stages = ['기획', '디자인', '퍼블', '개발'];
   const projects = [
@@ -174,6 +175,12 @@
     $('#tabs').hidden = all;
     $('#btnAll').classList.toggle('weak', all);
     $('#btnAll').setAttribute('aria-pressed', String(all));
+    for (const link of previewLinks) {
+      const step = link.dataset.previewTool;
+      link.href = route(step, project);
+      if (step === tool) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    }
     if (!all) {
       lastProjectPage = {tool, project};
       const root = getWorkspace(project);

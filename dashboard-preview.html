@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>기획 대시보드 미리보기 | 강두일 포트폴리오</title>
-  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=88e862713cda">
-  <script src="js/planning-tools.js" defer></script><script src="js/dashboard-preview.js" defer></script>
+  <link rel="stylesheet" href="css/planning-dashboard-original.css"><link rel="stylesheet" href="css/dashboard-preview.css?v=3f2957d06ad5">
+  <script src="js/planning-tools.js" defer></script><script src="js/dashboard-preview.js?v=2d462658b73c" defer></script>
 </head>
 <body>
 <header>
@@ -29,6 +29,17 @@
 
         <span class="b fill">피드백 1</span></div></div></nav>
   <section class="body" id="body" aria-label="대시보드 본문">
+    <section class="preview-guide" aria-labelledby="preview-guide-title">
+      <div>
+        <h2 id="preview-guide-title">예시 데이터로 체험</h2>
+        <p>메뉴에서 IA를 만들고 화면설계서와 검토 의견으로 이어가 보세요. 모든 입력은 이 브라우저 탭에서 처리합니다.</p>
+      </div>
+      <div class="preview-guide__steps" role="group" aria-label="기획 체험 단계">
+        <a href="#ia" data-preview-tool="ia">IA 생성</a>
+        <a href="#spec" data-preview-tool="spec">화면설계서</a>
+        <a href="#review" data-preview-tool="review">검토 의견</a>
+      </div>
+    </section>
     <div data-tool="operations"><div class="bar"><button class="sm" data-open="search" type="button">기획 도구 열기</button><span class="sp"></span><button class="sm" data-open="completed" id="completedProjects">종료 프로젝트 0</button></div><div class="cards">
 <div class="card"><div class="k">진행 중</div><div class="v">2<small> / 전체 2</small></div>
 </div>

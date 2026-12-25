@@ -113,6 +113,7 @@
 }
 
 .about-desc--center {
+  max-width: 720px;
   text-align: center;
   margin: 100px auto 400px;
 }
@@ -125,7 +126,7 @@
 }
 
 .about-desc--center p+p {
-  margin-top: 0px;
+  margin-top: 12px;
 }
 
 .about-desc--center .em {

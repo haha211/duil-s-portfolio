@@ -180,11 +180,17 @@ body.split-done .split-intro {
   word-break: keep-all;
 }
 
+.hero-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 24px;
+}
+
 .hero-message__link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 24px;
+  gap: 6px;
   padding-bottom: 5px;
   border-bottom: 1px solid currentColor;
   color: #124f52;
@@ -235,8 +241,11 @@ body.overlay-on .hero-message {
     line-height: 1.5;
   }
 
-  .hero-message__link {
+  .hero-message__actions {
     margin-top: 13px;
+  }
+
+  .hero-message__link {
     font-size: 13px;
   }
 }
