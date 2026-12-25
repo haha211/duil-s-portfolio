@@ -179,6 +179,9 @@
     peeks.forEach(p => { if (p !== keep) setOpen(p, false); });
   };
   const openPeek = (peek, trigger) => {
+    const lenis = window.__lenis;
+    if (lenis?.isScrolling) lenis.scrollTo(window.scrollY, {immediate: true, force: true});
+
     closeAllExcept(peek);
     setOpen(peek, true);
     activeTrigger = trigger;
@@ -195,6 +198,17 @@
     const tab = peek.querySelector('.section-peek__tab');
     const panel = panels.get(peek);
     panel?.setAttribute('data-lenis-prevent', '');
+    const scrollArea = panel?.querySelector('.section-peek__inner');
+    if (scrollArea) {
+      panel.addEventListener('wheel', (event) => {
+        if (event.ctrlKey || event.shiftKey || event.deltaY === 0) return;
+
+        const limit = scrollArea.scrollHeight - scrollArea.clientHeight;
+        const atEdge = event.deltaY < 0 ? scrollArea.scrollTop <= 0 : scrollArea.scrollTop >= limit - 1;
+        // A panel without overflow can still hand wheel input to the page.
+        if (atEdge || !scrollArea.contains(event.target)) event.preventDefault();
+      }, {passive: false});
+    }
     if (!tab) return;
     tab.addEventListener('click', (e) => {
       e.stopPropagation();
